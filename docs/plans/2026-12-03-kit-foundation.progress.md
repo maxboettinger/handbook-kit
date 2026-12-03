@@ -1,0 +1,155 @@
+- start 5808b46aacb9490d179a962750286b00d0aaa443
+Ruling: hold the first dispatch until the plan carries an explicit T0 skeleton task - the synthesized Wave 0 brief dropped the exact pyproject and every task needs the manifest to run its tests - cost if wrong: about 3 minutes of wall time
+- unblocked: dispatched T0 at 10:32:57; waiting on fixes: none
+Ruling: sequential [chain-0ab5] - the README test runs the consumer wiring end to end, the command surface runs the drift gate, and the drift gate matches with the glob dialect, so each step's tests execute the previous step's code - cost if wrong: about 15 minutes of wall time
+Ruling: accept predicted 37.7 min - the chain T0 -> T3 -> T8 -> T11 -> T13 is sequential (chain-0ab5) - cost if wrong: about 20 minutes of wall time over the 14 min target
+- commit T0 b426a23e64 Wave 0 skeleton
+- dispatched T1-T7 at 10:39:20
+- tests fast passed=0 failed=1 skipped=0 seconds=0.5
+- tests fast passed=9 failed=0 skipped=0 seconds=0.3
+- tests fast passed=0 failed=5 skipped=0 seconds=0.6
+- tests fast passed=5 failed=0 skipped=0 seconds=0.2
+- tests fast passed=3 failed=0 skipped=0 seconds=0.4
+- commit T1 58fb809f2e markdown helpers
+- commit T2 ebc0795824 generated pages
+- commit T3 73f173f279 globs
+- commit T4 9ab2833f9b page checks
+- commit T5 502fbb4633 site checks
+- commit T6 abe148d0cb configuration reference
+- commit T7 ae67c6a32a project files and CI
+- dispatched T8 T9 T10 at 10:43:26
+- tests fast passed=0 failed=1 skipped=0 seconds=0.2
+- tests fast passed=28 failed=0 skipped=0 seconds=0.2
+- tests fast passed=0 failed=1 skipped=0 seconds=0.2
+- tests fast passed=19 failed=0 skipped=0 seconds=0.9
+- tests fast passed=16 failed=0 skipped=0 seconds=0.2
+- tests fast passed=22 failed=0 skipped=0 seconds=0.4
+- tests fast passed=15 failed=0 skipped=0 seconds=0.5
+- tests fast passed=0 failed=1 skipped=0 seconds=0.2
+- tests fast passed=16 failed=0 skipped=0 seconds=0.3
+- tests fast passed=15 failed=0 skipped=0 seconds=0.2
+- tests fast passed=17 failed=5 skipped=0 seconds=0.8
+- commit T8 d4eb533919 drift gate
+- commit T9 f81869a1fe inventory checks
+- commit T10 377113d8fd output samples
+- commit T3 474039df25 globs
+- tests fast passed=22 failed=0 skipped=0 seconds=0.2
+- tests fast passed=22 failed=0 skipped=0 seconds=0.2
+Ruling: inventory navigation uses the first-level folder's SUMMARY.md (path.partition) and a file source covers itself - the reference behaviour and the contract text; the implementer's readings go to the T9 reviewer as findings - cost if wrong: one small change
+- dispatched T11 at 10:45:17
+- tests fast passed=14 failed=0 skipped=0 seconds=0.4
+- tests fast passed=15 failed=2 skipped=0 seconds=0.2
+- tests fast passed=0 failed=1 skipped=0 seconds=0.2
+- tests fast passed=18 failed=0 skipped=0 seconds=0.3
+- tests fast passed=17 failed=0 skipped=0 seconds=0.2
+- tests fast passed=19 failed=0 skipped=0 seconds=0.6
+- commit T11 c2948aee18 command surface
+- commit T5 99f7d90028 site checks
+- commit T6 8bae5f9e6f configuration reference
+- commit T9 1afd9a4909 inventory checks
+- dispatched T12 T13 at 10:46:24
+- tests fast passed=16 failed=2 skipped=0 seconds=0.3
+- tests fast passed=18 failed=0 skipped=0 seconds=0.2
+- tests fast passed=18 failed=0 skipped=0 seconds=0.3
+- tests fast passed=0 failed=5 skipped=0 seconds=0.6
+- tests fast passed=5 failed=0 skipped=0 seconds=0.5
+- tests fast passed=18 failed=0 skipped=0 seconds=0.2
+- tests fast passed=1 failed=4 skipped=0 seconds=0.2
+- tests fast passed=5 failed=0 skipped=0 seconds=0.3
+- commit T12 39db478e9c integration tests
+- commit T13 3146154555 README
+- commit T10 513c9a68df output samples
+- tests fast passed=10 failed=0 skipped=0 seconds=0.7
+- tests full passed=187 failed=0 skipped=0 seconds=2.5
+- tests fast passed=19 failed=2 skipped=0 seconds=0.3
+- tests fast passed=21 failed=0 skipped=0 seconds=0.2
+- tests fast passed=22 failed=1 skipped=0 seconds=0.4
+- commit T2 c8a47ead0d generated pages
+- tests fast passed=23 failed=0 skipped=0 seconds=0.2
+- commit T4 000749400a page checks
+- tests fast passed=21 failed=1 skipped=0 seconds=0.7
+- tests fast passed=22 failed=0 skipped=0 seconds=0.2
+- commit T5 0b7d9fa9db site checks
+- tests fast passed=17 failed=1 skipped=0 seconds=0.6
+- tests fast passed=18 failed=0 skipped=0 seconds=0.2
+- commit T9 caa8006bd0 inventory checks
+- final review round 1: CHANGES_REQUESTED (4 tier-1 findings, fixed: F-T2-1 F-T4-1 F-T5-1 F-T9-1)
+- tests full passed=191 failed=0 skipped=0 seconds=2.0
+- final review round 2: CHANGES_REQUESTED (6 tier-1 findings)
+- tests fast passed=21 failed=2 skipped=0 seconds=0.4
+- tests fast passed=23 failed=0 skipped=0 seconds=0.2
+- commit T2 b5332f3b95 generated pages
+- tests fast passed=23 failed=1 skipped=0 seconds=0.2
+- tests fast passed=24 failed=0 skipped=0 seconds=0.2
+- commit T4 45eed7a184 page checks
+- tests fast passed=14 failed=2 skipped=0 seconds=0.4
+- tests fast passed=21 failed=0 skipped=0 seconds=1.1
+- commit T6 0d068789d6 configuration reference
+- tests fast passed=18 failed=2 skipped=0 seconds=0.3
+- tests fast passed=20 failed=0 skipped=0 seconds=0.3
+- commit T9 503dac19ae inventory checks
+- round 2 fixes committed: F-T2-2 F-T4-2 F-T6-1 F-T9-2
+- tests full passed=198 failed=0 skipped=0 seconds=2.0
+- final review round 3: CHANGES_REQUESTED (4 tier-1 findings)
+Ruling: set and frozenset defaults render as str(value) when stable (under two elements or only numbers), else in str's form with sorted element reprs - deterministic bytes without changing what the reference prints for stable sets - cost if wrong: one rendering rule
+- tests fast passed=22 failed=1 skipped=0 seconds=0.2
+- tests fast passed=23 failed=0 skipped=0 seconds=0.1
+- commit T5 fa1bc15692 site checks
+- tests fast passed=15 failed=2 skipped=0 seconds=0.5
+- tests fast passed=19 failed=2 skipped=0 seconds=0.9
+- tests fast passed=17 failed=0 skipped=0 seconds=0.7
+- tests fast passed=21 failed=0 skipped=0 seconds=1.1
+- commit T8 c196b17df1 drift gate
+- commit T6 39d9ba6f03 configuration reference
+- tests fast passed=18 failed=1 skipped=0 seconds=0.5
+- tests fast passed=19 failed=0 skipped=0 seconds=0.5
+- commit T11 bad8e93e0b command surface
+- round 3 fixes committed: F-T5-2 F-T6-3 F-T8-1 F-T11-1
+- tests full passed=203 failed=0 skipped=0 seconds=2.0
+- final review round 4: CHANGES_REQUESTED (2 tier-1 findings)
+- tests fast passed=21 failed=2 skipped=0 seconds=1.0
+- tests fast passed=23 failed=0 skipped=0 seconds=0.9
+- commit T8 20580dfa89 drift gate
+- tests fast passed=19 failed=2 skipped=0 seconds=0.3
+- tests fast passed=21 failed=0 skipped=0 seconds=0.3
+- commit T11 b86417e0b4 command surface
+- round 4 fixes committed: F-T8-2 F-T11-2
+- tests full passed=207 failed=0 skipped=0 seconds=2.5
+- final review round 5: CHANGES_REQUESTED (1 tier-1 finding)
+- tests fast passed=23 failed=1 skipped=0 seconds=0.2
+- tests fast passed=45 failed=0 skipped=0 seconds=0.5
+- tests fast passed=45 failed=0 skipped=0 seconds=0.4
+- commit T2 6eed713e7f generated pages
+- round 5 fix committed: F-T2-3
+- tests full passed=208 failed=0 skipped=0 seconds=2.0
+- tests fast passed=24 failed=0 skipped=0 seconds=0.2
+- commit T2 279becdcae generated pages
+- lint fix committed: F-T2-4
+- tests full passed=208 failed=0 skipped=0 seconds=2.5
+- final review round 6: CHANGES_REQUESTED (1 tier-1 finding)
+- tests fast passed=23 failed=3 skipped=0 seconds=1.5
+- tests fast passed=26 failed=0 skipped=0 seconds=1.4
+- commit T8 a6d9c1f056 drift gate
+- round 6 fix committed: F-T8-3
+- tests full passed=211 failed=0 skipped=0 seconds=4.0
+- final review round 7: CHANGES_REQUESTED (4 tier-1 findings)
+- tests fast passed=24 failed=1 skipped=0 seconds=0.4
+- tests fast passed=25 failed=0 skipped=0 seconds=0.2
+- commit T4 6bee656b4e page checks
+- tests fast passed=26 failed=4 skipped=0 seconds=2.3
+- tests fast passed=30 failed=0 skipped=0 seconds=2.3
+- tests fast passed=17 failed=2 skipped=0 seconds=1.6
+- commit T8 018628772d drift gate
+- tests fast passed=19 failed=0 skipped=0 seconds=1.5
+- tests fast passed=19 failed=0 skipped=0 seconds=1.6
+- commit T6 4ec2f317f8 configuration reference
+Ruling: a set nested inside another object's default (a dataclass or model instance) or inside nested Annotated metadata is rendered through that object's str and is not made deterministic in 0.1.0 - arbitrary objects have no stable rendering the kit can know, and check reports such a page as stale at once, so the consumer sees it - cost if wrong: a later rendering hook
+- round 7 fixes committed: F-T4-3 F-T6-4 F-T8-4
+- tests full passed=218 failed=0 skipped=0 seconds=3.5
+- final review round 8: CHANGES_REQUESTED (1 tier-1 finding)
+- tests fast passed=30 failed=1 skipped=0 seconds=1.4
+- tests fast passed=31 failed=0 skipped=0 seconds=1.4
+- commit T8 9c5f436778 drift gate
+- round 8 fix committed: F-T8-5
+- tests full passed=219 failed=0 skipped=0 seconds=4.0
+- final review round 9: APPROVED

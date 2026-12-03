@@ -1,0 +1,62 @@
+"""Tests for the markdown helpers."""
+
+from __future__ import annotations
+
+import pytest
+
+from handbook_kit import markdown
+
+
+def test_escape_cell() -> None:
+    assert markdown.escape_cell("a|b\nc") == "a\\|b c"
+    assert markdown.escape_cell(3) == "3"
+
+
+def test_escape_cell_keeps_backslash_and_cr() -> None:
+    assert markdown.escape_cell("a\\b\rc") == "a\\b\rc"
+
+
+def test_table() -> None:
+    assert markdown.table(["A", "B"], [["x|y", "1\n2"]]) == [
+        "| A | B |",
+        "| --- | --- |",
+        "| x\\|y | 1 2 |",
+    ]
+    assert markdown.table(["A"], []) == ["| A |", "| --- |"]
+
+
+def test_heading() -> None:
+    assert markdown.heading(2, "Shop") == "## Shop"
+    for level in (0, 7):
+        with pytest.raises(ValueError):
+            markdown.heading(level, "x")
+
+
+def test_code() -> None:
+    assert markdown.code("a") == "`a`"
+    assert markdown.code("a`b") == "``a`b``"
+    assert markdown.code("`a") == "`` `a ``"
+    assert markdown.code("") == ""
+
+
+def test_fence() -> None:
+    assert markdown.fence('{"a": 1}', "json") == '```json\n{"a": 1}\n```'
+    assert markdown.fence("x\n", "") == "```\nx\n```"
+
+
+def test_fence_longer_than_inner_run() -> None:
+    out = markdown.fence("````x", "markdown")
+    assert out.startswith("`````markdown\n")
+    assert out.endswith("\n`````")
+
+
+def test_snippet() -> None:
+    assert markdown.snippet("data/x.md") == '--8<-- "data/x.md"'
+
+
+def test_page() -> None:
+    assert (
+        markdown.page(["# Title", "", "| A |", "| --- |"], "data/x.md")
+        == '\n# Title\n\n| A |\n| --- |\n\n--8<-- "data/x.md"\n'
+    )
+    assert markdown.page(["# T"]) == "\n# T\n"
