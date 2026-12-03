@@ -1,5 +1,7 @@
 """Tests for handbook_kit.config_ref."""
 
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -154,12 +156,43 @@ def test_discover_rejects_plain_module(tmp_path: Path, monkeypatch: pytest.Monke
         _unload()
 
 
-def test_set_default_is_sorted_json() -> None:
+def test_set_default_follows_str_form() -> None:
     class SetSettings(BaseSettings):
-        tags: set[str] = {"b", "c", "a"}
-        frozen: frozenset[int] = frozenset({3, 1, 2})
+        empty: set[int] = set()
+        one: set[int] = {1}
+        nums: set[int] = {3, 1, 2}
+        tags: set[str] = {"b", "a"}
+        frozen: frozenset[str] = frozenset({"b", "a"})
 
-    assert [r.default for r in env_rows(SetSettings)] == ['["a", "b", "c"]', "[1, 2, 3]"]
+    assert [r.default for r in env_rows(SetSettings)] == [
+        "set()",
+        "{1}",
+        str({3, 1, 2}),
+        "{'a', 'b'}",
+        "frozenset({'a', 'b'})",
+    ]
+
+
+def test_set_of_paths_is_hash_seed_independent() -> None:
+    code = (
+        "from pathlib import Path\n"
+        "from pydantic_settings import BaseSettings\n"
+        "from handbook_kit.config_ref import env_rows\n"
+        "class S(BaseSettings):\n"
+        "    dirs: set[Path] = {Path('x'), Path('y'), Path('z')}\n"
+        "print(env_rows(S)[0].default)\n"
+    )
+    outputs = {
+        subprocess.run(
+            [sys.executable, "-c", code],
+            env={**os.environ, "PYTHONHASHSEED": seed},
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        for seed in ("1", "2", "3")
+    }
+    assert len(outputs) == 1
 
 
 def test_multiline_default_stays_in_one_row() -> None:

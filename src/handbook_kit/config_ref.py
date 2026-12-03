@@ -80,7 +80,12 @@ def _default_text(name: str, field: FieldInfo, secret_words: Sequence[str]) -> s
     if isinstance(value, list | tuple | dict):
         return json.dumps(value)
     if isinstance(value, set | frozenset):
-        return json.dumps(sorted(value))
+        # str is stable for fewer than two elements or numbers only; otherwise
+        # sort the element reprs inside str's own form.
+        if len(value) < 2 or all(isinstance(item, int | float) for item in value):
+            return str(value)
+        body = "{" + ", ".join(sorted(map(repr, value))) + "}"
+        return f"frozenset({body})" if isinstance(value, frozenset) else body
     return str(value)
 
 
