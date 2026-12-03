@@ -195,6 +195,51 @@ def test_set_of_paths_is_hash_seed_independent() -> None:
     assert len(outputs) == 1
 
 
+def _pages_under_two_seeds(body: str) -> list[bytes]:
+    code = (
+        "import sys\n"
+        "from typing import Annotated\n"
+        "from pydantic import AfterValidator\n"
+        "from pydantic_settings import BaseSettings\n"
+        "from handbook_kit.config_ref import config_page\n"
+        "def check(value):\n"
+        "    return value\n"
+        "class S(BaseSettings):\n"
+        f"{body}"
+        "sys.stdout.write(config_page([('S', S)]))\n"
+    )
+    return [
+        subprocess.run(
+            [sys.executable, "-c", code],
+            env={**os.environ, "PYTHONHASHSEED": seed},
+            capture_output=True,
+            check=True,
+        ).stdout
+        for seed in ("1", "2")
+    ]
+
+
+def test_page_has_no_memory_addresses() -> None:
+    first, second = _pages_under_two_seeds(
+        "    port: Annotated[int, AfterValidator(check)] | None = None\n    hook: object = check\n"
+    )
+    assert first == second
+    assert b" at 0x" not in first
+    assert b"AfterValidator(func=<function check>)" in first
+    assert b"| `<function check>` |" in first
+
+
+def test_nested_set_default_is_hash_seed_independent() -> None:
+    first, second = _pages_under_two_seeds(
+        "    single: set[frozenset[str]] = {frozenset('fedcba')}\n"
+        "    nested: frozenset[object] = frozenset({('x', frozenset('fedcba'))})\n"
+    )
+    assert first == second
+    inner = "frozenset({'a', 'b', 'c', 'd', 'e', 'f'})"
+    assert f"`{{{inner}}}`".encode() in first
+    assert f"`frozenset({{('x', {inner})}})`".encode() in first
+
+
 def test_multiline_default_stays_in_one_row() -> None:
     class TextSettings(BaseSettings):
         banner: str = "one\ntwo\r\nthree"

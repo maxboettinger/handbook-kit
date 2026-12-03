@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib
 import json
 import pkgutil
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import PurePath
@@ -42,10 +43,28 @@ def _env_name(cls: type[BaseSettings], name: str, alias: object) -> str:
     return (_prefix(cls) + name).upper()
 
 
+def _drop_addresses(text: str) -> str:
+    # Default object reprs carry a memory address, which differs per process.
+    return re.sub(r" at 0x[0-9a-fA-F]+", "", text)
+
+
+def _stable_repr(value: object) -> str:
+    # repr, but with set elements sorted: their order follows the hash seed.
+    if isinstance(value, set | frozenset) and value:
+        body = "{" + ", ".join(sorted(map(_stable_repr, value))) + "}"
+        return body if type(value) is set else f"{type(value).__name__}({body})"
+    if type(value) is tuple:
+        body = ", ".join(map(_stable_repr, value))
+        return f"({body},)" if len(value) == 1 else f"({body})"
+    if isinstance(value, str | bytes):
+        return repr(value)
+    return _drop_addresses(repr(value))
+
+
 def _type_text(annotation: object) -> str:
     if isinstance(annotation, type) and not hasattr(annotation, "__origin__"):
         return annotation.__name__
-    return str(annotation).replace("pathlib.", "").replace("typing.", "")
+    return _drop_addresses(str(annotation).replace("pathlib.", "").replace("typing.", ""))
 
 
 def _is_path_type(annotation: object) -> bool:
@@ -80,13 +99,13 @@ def _default_text(name: str, field: FieldInfo, secret_words: Sequence[str]) -> s
     if isinstance(value, list | tuple | dict):
         return json.dumps(value)
     if isinstance(value, set | frozenset):
-        # str is stable for fewer than two elements or numbers only; otherwise
-        # sort the element reprs inside str's own form.
-        if len(value) < 2 or all(isinstance(item, int | float) for item in value):
+        # str is stable for numbers only; otherwise sort inside str's own form.
+        if all(isinstance(item, int | float) for item in value):
             return str(value)
-        body = "{" + ", ".join(sorted(map(repr, value))) + "}"
-        return f"frozenset({body})" if isinstance(value, frozenset) else body
-    return str(value)
+        return _stable_repr(value)
+    if isinstance(value, str | bytes):
+        return str(value)
+    return _drop_addresses(str(value))
 
 
 def env_rows(cls: type[BaseSettings], secret_words: Sequence[str] = SECRET_WORDS) -> list[EnvRow]:
