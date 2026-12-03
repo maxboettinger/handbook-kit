@@ -101,6 +101,9 @@ def write_pages(out: Path, pages: Mapping[str, str], owned: Sequence[str]) -> li
 def stale_pages(out: Path, pages: Mapping[str, str], owned: Sequence[str]) -> list[StalePage]:
     """Return the missing, stale and orphaned pages under ``out``, sorted by path."""
     _check_owned(owned)
+    for path in pages:
+        if not _is_owned(path, owned):
+            raise HandbookError(f"{path}: not under the owned paths")
     problems = [StalePage(path, "orphaned") for path in owned_on_disk(out, owned) - pages.keys()]
     for path, text in pages.items():
         file = out / path

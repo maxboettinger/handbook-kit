@@ -136,6 +136,11 @@ def test_write_rejects_unowned_page(tmp_path: Path) -> None:
     assert _files(tmp_path) == {"reference/old.md"}
 
 
+def test_stale_rejects_unowned_page(tmp_path: Path) -> None:
+    with pytest.raises(HandbookError, match="guide.md"):
+        stale_pages(tmp_path, {"guide.md": "x"}, ["reference/"])
+
+
 def test_stale_pages(tmp_path: Path) -> None:
     _put(tmp_path, "reference/a.md", "y\n")
     _put(tmp_path, "reference/old.md", "o\n")
