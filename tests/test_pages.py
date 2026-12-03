@@ -137,7 +137,7 @@ def test_write_rejects_unowned_page(tmp_path: Path) -> None:
 
 
 def test_stale_rejects_unowned_page(tmp_path: Path) -> None:
-    with pytest.raises(HandbookError, match="guide.md"):
+    with pytest.raises(HandbookError, match=r"guide\.md"):
         stale_pages(tmp_path, {"guide.md": "x"}, ["reference/"])
 
 
