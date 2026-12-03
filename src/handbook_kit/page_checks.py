@@ -133,7 +133,10 @@ def _front_matter_problems(title: str, text: str, root: Path | None) -> list[str
         problems += [
             f"source does not exist: {source}"
             for source in sources
-            if not source or Path(source).is_absolute() or not (root / source).exists()
+            if not source
+            or Path(source).is_absolute()
+            or ".." in Path(source).parts
+            or not (root / source).exists()
         ]
     end = 2 + len(sources)
     if text.splitlines()[end : end + 3] != ["---", "", f"# {title}"]:

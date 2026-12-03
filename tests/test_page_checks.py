@@ -110,6 +110,15 @@ def test_absolute_source_does_not_exist(tmp_path: Path) -> None:
     assert problems == [f"source does not exist: {source}"]
 
 
+def test_source_outside_root_does_not_exist(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    root.mkdir()
+    (tmp_path / "run.py").write_text("")
+    text = CLEAN.replace("src/run.py", "../run.py")
+    problems = check_page("a.md", "how-to", "Run it", text, RULES, root=root)
+    assert problems == ["source does not exist: ../run.py"]
+
+
 def test_title_mismatch() -> None:
     text = CLEAN.replace("# Run it", "# Other")
     assert check_page("a.md", "how-to", "Run it", text, RULES) == [
