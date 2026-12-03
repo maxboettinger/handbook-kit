@@ -37,7 +37,10 @@ def load_map(path: Path) -> dict[str, list[str]]:
     for page, patterns in data.items():
         if not isinstance(patterns, list):
             raise HandbookError(f"{path}: {page}: expected a list of globs")
-        mapping[str(page)] = [str(pattern) for pattern in patterns]
+        for pattern in patterns:
+            if not isinstance(pattern, str):
+                raise HandbookError(f"{path}: {page}: glob {pattern!r} is not a string")
+        mapping[str(page)] = list(patterns)
     return mapping
 
 
