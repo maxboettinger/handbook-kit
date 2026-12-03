@@ -27,8 +27,8 @@ def load_map(path: Path) -> dict[str, list[str]]:
         raise HandbookError(f"{path}: cannot read: {error}") from error
     try:
         data = yaml.safe_load(text)
-    except (yaml.YAMLError, ValueError) as error:
-        raise HandbookError(f"{path}: invalid YAML: {error}") from error
+    except Exception as error:  # PyYAML leaks KeyError, IndexError, RecursionError
+        raise HandbookError(f"{path}: invalid YAML: {type(error).__name__}: {error}") from error
     if data is None:
         return {}
     if not isinstance(data, dict):

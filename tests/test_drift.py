@@ -67,6 +67,10 @@ def test_load_map(tmp_path):
         ("- 0x_\n", "invalid YAML"),
         ("a.md:\n  - [src/**]\n", r"a\.md: glob \['src/\*\*'\] is not a string"),
         ("a.md:\n  - null\n", r"a\.md: glob None is not a string"),
+        ("- !!bool src/**\n", "invalid YAML: KeyError"),
+        ("- !!timestamp x\n", "invalid YAML: AttributeError"),
+        ("- !!int ''\n", "invalid YAML: IndexError"),
+        ("[" * 5000, "invalid YAML"),
     ],
     ids=[
         "scalar_value",
@@ -76,6 +80,10 @@ def test_load_map(tmp_path):
         "bad_int",
         "nested_list_glob",
         "null_glob",
+        "tag_bool",
+        "tag_timestamp",
+        "tag_int_empty",
+        "deep_nesting",
     ],
 )
 def test_load_map_rejects(tmp_path, text, message):
