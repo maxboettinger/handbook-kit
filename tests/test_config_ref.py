@@ -152,3 +152,20 @@ def test_discover_rejects_plain_module(tmp_path: Path, monkeypatch: pytest.Monke
             discover_settings("acme_conf")
     finally:
         _unload()
+
+
+def test_set_default_is_sorted_json() -> None:
+    class SetSettings(BaseSettings):
+        tags: set[str] = {"b", "c", "a"}
+        frozen: frozenset[int] = frozenset({3, 1, 2})
+
+    assert [r.default for r in env_rows(SetSettings)] == ['["a", "b", "c"]', "[1, 2, 3]"]
+
+
+def test_multiline_default_stays_in_one_row() -> None:
+    class TextSettings(BaseSettings):
+        banner: str = "one\ntwo\r\nthree"
+
+    page = config_page([("Text", TextSettings)])
+    row = next(line for line in page.splitlines() if "BANNER" in line)
+    assert "`one two three`" in row

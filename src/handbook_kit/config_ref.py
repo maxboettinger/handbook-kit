@@ -79,6 +79,8 @@ def _default_text(name: str, field: FieldInfo, secret_words: Sequence[str]) -> s
         return value.as_posix()
     if isinstance(value, list | tuple | dict):
         return json.dumps(value)
+    if isinstance(value, set | frozenset):
+        return json.dumps(sorted(value))
     return str(value)
 
 
@@ -143,6 +145,7 @@ def sections(
 
 
 def _code(text: str) -> str:
+    text = " ".join(text.splitlines())
     return f"`{text}`" if text else ""
 
 
