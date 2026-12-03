@@ -192,3 +192,19 @@ def test_file_source_covers_itself_untracked(tmp_path: Path) -> None:
         "src/run.py: not covered by the drift map entry of how-to/run.md"
     ]
     assert coverage_problems(tmp_path, page, ["src/run.py"], {page: ["src/run.py"]}, []) == []
+
+
+def test_nav_file_not_utf8(tmp_path: Path) -> None:
+    nav_tree(tmp_path)
+    (tmp_path / "how-to/SUMMARY.md").write_bytes(b"\xff\xfe")
+    with pytest.raises(HandbookError, match=r"SUMMARY\.md: cannot read"):
+        navigation_problems(tmp_path, NAV_ROWS)
+
+
+def test_coverage_skips_deleted_and_dangling_files(tmp_path: Path) -> None:
+    tracked = cover_tree(tmp_path)
+    (tmp_path / "src/acme/link.py").symlink_to("nowhere.py")
+    tracked += ["src/acme/gone.py", "src/acme/link.py"]
+    page = "how-to/run.md"
+    mapping = {page: ["src/acme/a.py", "src/acme/b.py"]}
+    assert coverage_problems(tmp_path, page, ["src/acme"], mapping, tracked) == []

@@ -101,7 +101,10 @@ def navigation_problems(
         if not nav_path.is_file():
             problems.append(f"{path}: {nav} missing")
             continue
-        text = nav_path.read_text(encoding="utf-8").replace("\n", " ")
+        try:
+            text = nav_path.read_text(encoding="utf-8").replace("\n", " ")
+        except (OSError, UnicodeDecodeError) as e:
+            raise HandbookError(f"{nav_path}: cannot read: {e}") from e
         if f"]({link})" not in text:
             problems.append(f"{path}: not linked from {nav}")
     for file in sorted(p.relative_to(pages_dir).as_posix() for p in pages_dir.rglob("*.md")):
@@ -129,7 +132,8 @@ def coverage_problems(
             continue
         if target.is_dir():
             prefix = source.rstrip("/") + "/"
-            covered = [t for t in tracked if t.startswith(prefix) and (root / t).stat().st_size > 0]
+            files = [t for t in tracked if t.startswith(prefix) and (root / t).is_file()]
+            covered = [t for t in files if (root / t).stat().st_size > 0]
         else:
             covered = [source]
         if not covered:
