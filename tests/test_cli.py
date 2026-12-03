@@ -6,6 +6,7 @@ import io
 import subprocess
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -199,3 +200,30 @@ def test_drift_non_utf8_name(config, tmp_path, monkeypatch):
     assert cli.main(config, ["drift", "--base", "HEAD"]) == 1
     stdout.flush()
     assert raw.getvalue() == b"drift: reference/a.md not updated; changed: src/\\udcff.py\n"
+
+
+def strict_stream(monkeypatch, name):
+    raw = io.BytesIO()
+    stream = io.TextIOWrapper(raw, encoding="utf-8", errors="strict", newline="\n")
+    monkeypatch.setattr(f"sys.{name}", stream)
+    return stream, raw
+
+
+def test_check_non_utf8_name(config, monkeypatch):
+    name = b"reference/\xff.md".decode("utf-8", errors="surrogateescape")
+    # APFS refuses such a file name, so the page check's answer is stubbed.
+    orphan = SimpleNamespace(reason="orphaned", path=name)
+    monkeypatch.setattr(cli.pages, "stale_pages", lambda *args: [orphan])
+    stdout, raw = strict_stream(monkeypatch, "stdout")
+    assert cli.main(config, ["check"]) == 1
+    stdout.flush()
+    assert raw.getvalue() == b"orphaned: reference/\\udcff.md\n"
+
+
+def test_generate_non_utf8_removed_name(config, monkeypatch):
+    name = b"reference/\xff.md".decode("utf-8", errors="surrogateescape")
+    monkeypatch.setattr(cli.pages, "write_pages", lambda *args: [name])
+    stderr, raw = strict_stream(monkeypatch, "stderr")
+    assert cli.main(config, ["generate"]) == 0
+    stderr.flush()
+    assert raw.getvalue() == b"removed: reference/\\udcff.md\n"

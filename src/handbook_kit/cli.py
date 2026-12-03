@@ -7,7 +7,7 @@ import sys
 from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import NoReturn
+from typing import NoReturn, TextIO
 
 from handbook_kit import drift, pages
 from handbook_kit.errors import HandbookError
@@ -38,8 +38,13 @@ class HandbookConfig:
     root: Path | None = None
 
 
+def _emit(line: str, stream: TextIO) -> None:
+    # A file name that is not UTF-8 arrives with surrogates, which a strict stream rejects.
+    print(line.encode("utf-8", "backslashreplace").decode("utf-8"), file=stream)
+
+
 def _error(message: object) -> int:
-    print(f"error: {message}", file=sys.stderr)
+    _emit(f"error: {message}", sys.stderr)
     return 2
 
 
@@ -51,17 +56,17 @@ def _build(config: HandbookConfig) -> dict[str, str]:
 def _generate(config: HandbookConfig, root: Path) -> int:
     out = root / config.pages_dir
     for path in pages.write_pages(out, _build(config), config.owned):
-        print(f"removed: {path}", file=sys.stderr)
+        _emit(f"removed: {path}", sys.stderr)
     return 0
 
 
 def _check(config: HandbookConfig, root: Path) -> int:
     stale = pages.stale_pages(root / config.pages_dir, _build(config), config.owned)
     for page in stale:
-        print(f"{page.reason}: {page.path}")
+        _emit(f"{page.reason}: {page.path}", sys.stdout)
     if not stale:
         return 0
-    print(f"Run `{config.command} generate` and commit the result.", file=sys.stderr)
+    _emit(f"Run `{config.command} generate` and commit the result.", sys.stderr)
     return 1
 
 
@@ -92,12 +97,11 @@ def _drift(config: HandbookConfig, root: Path, argv: Sequence[str]) -> int:
         touches=settings.touches,
     )
     for line in drift.result_lines(result, settings.marker):
-        # A file name that is not UTF-8 arrives with surrogates, which stdout rejects.
-        print(line.encode("utf-8", "backslashreplace").decode("utf-8"))
+        _emit(line, sys.stdout)
     if result.drifted and not result.waived and not result.missing:
-        print(
+        _emit(
             f"Update the mapped page or add a line `{settings.marker}` to the pull request body.",
-            file=sys.stderr,
+            sys.stderr,
         )
     return 1 if result.failed else 0
 
@@ -120,9 +124,9 @@ def main(config: HandbookConfig, argv: Sequence[str] | None = None) -> int:
                 return _drift(config, root, rest)
     except HandbookError as error:
         return _error(error)
-    print(
+    _emit(
         f"usage: {config.command} generate|check|drift --base REV [--body-file PATH]",
-        file=sys.stderr,
+        sys.stderr,
     )
     return 2
 
