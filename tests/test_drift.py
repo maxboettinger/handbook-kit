@@ -55,6 +55,8 @@ def test_load_map(tmp_path):
     assert drift.load_map(path) == {"reference/a.md": ["src/a/**"]}
     write(path, "")
     assert drift.load_map(path) == {}
+    write(path, "<<: {a.md: [old]}\na.md: [new]\n")
+    assert drift.load_map(path) == {"a.md": ["new"]}
 
 
 @pytest.mark.parametrize(
@@ -71,6 +73,7 @@ def test_load_map(tmp_path):
         ("- !!timestamp x\n", "invalid YAML: AttributeError"),
         ("- !!int ''\n", "invalid YAML: IndexError"),
         ("[" * 5000, "invalid YAML"),
+        ("a.md:\n  - src/a/**\na.md:\n  - src/b/**\n", r"map\.yml: a\.md listed twice"),
     ],
     ids=[
         "scalar_value",
@@ -84,6 +87,7 @@ def test_load_map(tmp_path):
         "tag_timestamp",
         "tag_int_empty",
         "deep_nesting",
+        "duplicate_page",
     ],
 )
 def test_load_map_rejects(tmp_path, text, message):
