@@ -63,8 +63,10 @@ def test_load_map(tmp_path):
         ("a.md: src/**\n", "a.md: expected a list of globs"),
         ("- a\n", "expected a mapping of page to globs"),
         ("a: [\n", "invalid YAML"),
+        ("- 2026-99-99\n", "invalid YAML"),
+        ("- 0x_\n", "invalid YAML"),
     ],
-    ids=["scalar_value", "not_mapping", "invalid_yaml"],
+    ids=["scalar_value", "not_mapping", "invalid_yaml", "bad_timestamp", "bad_int"],
 )
 def test_load_map_rejects(tmp_path, text, message):
     path = tmp_path / "map.yml"

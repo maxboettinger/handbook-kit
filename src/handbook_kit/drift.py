@@ -27,7 +27,7 @@ def load_map(path: Path) -> dict[str, list[str]]:
         raise HandbookError(f"{path}: cannot read: {error}") from error
     try:
         data = yaml.safe_load(text)
-    except yaml.YAMLError as error:
+    except (yaml.YAMLError, ValueError) as error:
         raise HandbookError(f"{path}: invalid YAML: {error}") from error
     if data is None:
         return {}
