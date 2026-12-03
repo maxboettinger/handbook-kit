@@ -43,6 +43,16 @@ def test_sections_inside_fence_do_not_count() -> None:
     assert problems == ["missing or misplaced section ## Steps"]
 
 
+def test_fence_closes_only_at_a_run_as_long_as_its_opening() -> None:
+    page_type = PageType("p", ("## Steps",), match="ordered", front_matter=False)
+    nested = "\n````markdown\n```sh\n## Steps\n```\n````\n"
+    assert typed(page_type, nested) == ["missing or misplaced section ## Steps"]
+    unpaired = "\n````markdown\n```\n````\n\n## Steps\n\n```sh\n```\n"
+    assert typed(page_type, unpaired) == []
+    crlf = "\r\n```sh\r\n```\r\n\r\n## Steps\r\n\r\n```sh\r\n## x\r\n```\r\n"
+    assert typed(page_type, crlf) == []
+
+
 def test_ordered_sections_out_of_order() -> None:
     page_type = PageType("p", ("## A", "## B"), match="ordered", front_matter=False)
     assert typed(page_type, "\n## B\n\n## A\n") == ["missing or misplaced section ## B"]

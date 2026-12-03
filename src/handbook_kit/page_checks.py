@@ -9,7 +9,7 @@ from pathlib import Path
 from handbook_kit.errors import HandbookError
 
 _MATCHES = ("line", "prefix", "ordered")
-_FENCE = re.compile(r"^```.*?^```[^\n]*$", re.MULTILINE | re.DOTALL)
+_FENCE = re.compile(r"^(`{3,})[^`\n]*\n.*?^\1`*[ \t\r]*$", re.MULTILINE | re.DOTALL)
 _RELATIVE_TARGET = re.compile(r"\]\((?![a-z][a-z0-9+.-]*:|/)[^)\s]*", re.IGNORECASE)
 _PLACEHOLDER = re.compile(r"<[a-z][\w.-]*(?: [\w.-]+)*>", re.IGNORECASE)
 _TEMPLATE_HEADING = re.compile(r"^#+ .*<[^>\n]*>", re.MULTILINE)
