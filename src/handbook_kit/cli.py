@@ -92,7 +92,8 @@ def _drift(config: HandbookConfig, root: Path, argv: Sequence[str]) -> int:
         touches=settings.touches,
     )
     for line in drift.result_lines(result, settings.marker):
-        print(line)
+        # A file name that is not UTF-8 arrives with surrogates, which stdout rejects.
+        print(line.encode("utf-8", "backslashreplace").decode("utf-8"))
     if result.drifted and not result.waived and not result.missing:
         print(
             f"Update the mapped page or add a line `{settings.marker}` to the pull request body.",

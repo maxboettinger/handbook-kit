@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import subprocess
 from dataclasses import replace
 from pathlib import Path
@@ -184,3 +185,17 @@ def test_run_exits(config, capsys, monkeypatch):
         cli.run(config)
     assert exit_info.value.code == 1
     assert capsys.readouterr().out == "missing: reference/a.md\n"
+
+
+def test_drift_non_utf8_name(config, tmp_path, monkeypatch):
+    write(tmp_path / "handbook/pages/reference/a.md", "# A\n")
+    write(tmp_path / "handbook/pages.yaml", "reference/a.md:\n  - src/**\n")
+    name = b"src/\xff.py".decode("utf-8", errors="surrogateescape")
+    # APFS refuses such a file name, so git's answer is stubbed.
+    monkeypatch.setattr(cli.drift, "changed_files", lambda root, base: [name])
+    raw = io.BytesIO()
+    stdout = io.TextIOWrapper(raw, encoding="utf-8", errors="strict")
+    monkeypatch.setattr("sys.stdout", stdout)
+    assert cli.main(config, ["drift", "--base", "HEAD"]) == 1
+    stdout.flush()
+    assert raw.getvalue() == b"drift: reference/a.md not updated; changed: src/\\udcff.py\n"
