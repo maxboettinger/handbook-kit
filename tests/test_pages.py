@@ -35,6 +35,18 @@ def test_write_rejects_escaping_path(tmp_path: Path, page: str) -> None:
     assert _files(tmp_path) == set()
 
 
+@pytest.mark.parametrize("entry", ["./", "../"])
+def test_rejects_bad_owned_entry(tmp_path: Path, entry: str) -> None:
+    out = tmp_path / "out"
+    _put(tmp_path, "notes.md", "mine\n")
+    _put(out, "hand.md", "mine\n")
+    for call in (write_pages, stale_pages):
+        with pytest.raises(HandbookError) as error:
+            call(out, {}, [entry])
+        assert f'"{entry}"' in str(error.value)
+    assert _files(tmp_path) == {"notes.md", "out/hand.md"}
+
+
 def test_write_keeps_unowned_files(tmp_path: Path) -> None:
     _put(tmp_path, "notes.md", "mine\n")
     assert write_pages(tmp_path, {}, ["reference/"]) == []

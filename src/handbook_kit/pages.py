@@ -75,8 +75,16 @@ def _is_owned(path: str, owned: Sequence[str]) -> bool:
     )
 
 
+def _check_owned(owned: Sequence[str]) -> None:
+    """Raise ``HandbookError`` for an owned entry that is no path inside the folder."""
+    for entry in owned:
+        if not _is_page_path(entry.rstrip("/")):
+            raise HandbookError(f'bad owned entry "{entry}"')
+
+
 def write_pages(out: Path, pages: Mapping[str, str], owned: Sequence[str]) -> list[str]:
     """Write the pages, delete owned files that are no page, return those deleted."""
+    _check_owned(owned)
     for path in pages:
         if not _is_owned(path, owned):
             raise HandbookError(f"{path}: not under the owned paths")
@@ -92,6 +100,7 @@ def write_pages(out: Path, pages: Mapping[str, str], owned: Sequence[str]) -> li
 
 def stale_pages(out: Path, pages: Mapping[str, str], owned: Sequence[str]) -> list[StalePage]:
     """Return the missing, stale and orphaned pages under ``out``, sorted by path."""
+    _check_owned(owned)
     problems = [StalePage(path, "orphaned") for path in owned_on_disk(out, owned) - pages.keys()]
     for path, text in pages.items():
         file = out / path
