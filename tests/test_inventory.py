@@ -46,6 +46,13 @@ def test_load_inventory_missing(tmp_path: Path) -> None:
         load_inventory(tmp_path / "nope.md")
 
 
+def test_load_inventory_not_utf8(tmp_path: Path) -> None:
+    f = tmp_path / "inv.md"
+    f.write_bytes(b"\xff\xfe")
+    with pytest.raises(HandbookError, match="cannot read"):
+        load_inventory(f)
+
+
 def test_load_inventory(tmp_path: Path) -> None:
     f = tmp_path / "inv.md"
     f.write_text(TEXT, encoding="utf-8")

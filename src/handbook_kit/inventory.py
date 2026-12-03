@@ -45,7 +45,7 @@ def load_inventory(path: Path) -> dict[str, InventoryRow]:
     """Read and parse the inventory file at ``path``."""
     try:
         text = path.read_text(encoding="utf-8")
-    except OSError as e:
+    except (OSError, UnicodeDecodeError) as e:
         raise HandbookError(f"{path}: cannot read: {e}") from e
     return parse_inventory(text)
 
