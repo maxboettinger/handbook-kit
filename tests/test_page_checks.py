@@ -162,6 +162,11 @@ def test_forbidden_only_on_and_except_on() -> None:
     assert plain(text, rules, "b.md") == ["forbidden text /beta/"]
 
 
+def test_invalid_forbidden_pattern_raises() -> None:
+    with pytest.raises(HandbookError, match="broken\\("):
+        plain("# T\n", forbidding(Forbidden("broken(")))
+
+
 def test_unknown_type_raises() -> None:
     with pytest.raises(HandbookError, match="nope"):
         check_page("a.md", "nope", "T", "# T\n", RULES)

@@ -80,7 +80,8 @@ def check_page(
         The problem messages, empty for a clean page.
 
     Raises:
-        HandbookError: The page type or its match mode is unknown.
+        HandbookError: The page type or its match mode is unknown, or a forbidden
+            pattern is not a valid regular expression.
     """
     kind = next((t for t in rules.types if t.name == page_type), None)
     if kind is None:
@@ -113,7 +114,11 @@ def check_page(
     for rule in rules.forbidden:
         if (rule.only_on and path not in rule.only_on) or path in rule.except_on:
             continue
-        if re.search(rule.pattern, linkless, re.IGNORECASE):
+        try:
+            pattern = re.compile(rule.pattern, re.IGNORECASE)
+        except re.error as error:
+            raise HandbookError(f"invalid forbidden pattern /{rule.pattern}/: {error}") from error
+        if pattern.search(linkless):
             problems.append(f"forbidden text /{rule.pattern}/")
     return problems
 
