@@ -170,6 +170,7 @@ def test_broken_links_never_resolve_outside_build(tmp_path: Path) -> None:
     build = tmp_path / "build"
     _write(tmp_path, "secret.html", "<p>not part of the site</p>")
     outside = (tmp_path / "secret.html").as_posix()
-    urls = ["../secret.html", "/kit/../secret.html", f"/kit/{outside}"]
+    encoded = outside.replace("/", "%2F")
+    urls = ["../secret.html", "/kit/../secret.html", f"/kit/{outside}", encoded]
     _write(build, "index.html", "".join(f'<a href="{url}">x</a>' for url in urls))
     assert sc.broken_links(build, "/kit/") == [f"index.html: broken link {url}" for url in urls]

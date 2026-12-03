@@ -187,7 +187,7 @@ def broken_links(build_dir: Path, prefix: str) -> list[str]:
             full = build_dir / resolved
             if target.endswith("/") or full.is_dir():
                 full = full / "index.html"
-            if resolved.split("/")[0] == ".." or not full.is_file():
+            if posixpath.isabs(resolved) or resolved.split("/")[0] == ".." or not full.is_file():
                 problems.append(f"{rel.as_posix()}: broken link {url}")
     return problems
 
