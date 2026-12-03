@@ -157,6 +157,16 @@ def test_run_drift_in_repo(repo):
     assert not waived.failed
 
 
+@pytest.mark.parametrize("pages_dir", ["./handbook/pages", "handbook//pages", "./handbook/pages/"])
+def test_run_drift_unnormalised_pages_dir(repo, pages_dir):
+    write(repo / "src/a.py", "x = 2\n")
+    write(repo / "handbook/pages/reference/a.md", "# A2\n")
+    commit(repo)
+    result = drift.run_drift(repo, pages_dir, {"reference/a.md": ["src/a.py"]}, "base")
+    assert result.drifted == {}
+    assert not result.failed
+
+
 def test_run_drift_missing_page_skips_git(tmp_path):
     result = drift.run_drift(tmp_path, "handbook/pages", {"reference/x.md": ["src/**"]}, "main")
     assert result.missing == ["reference/x.md"]

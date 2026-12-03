@@ -6,7 +6,7 @@ import re
 import subprocess
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import yaml
 
@@ -123,7 +123,7 @@ def run_drift(
         return DriftResult(missing, {}, False)
 
     def own_file(page: str) -> Collection[str]:
-        return {pages_dir.rstrip("/") + "/" + page}
+        return {PurePosixPath(pages_dir, page).as_posix()}
 
     drifted = drifted_pages(changed_files(root, base), mapping, touches or own_file)
     return DriftResult([], drifted, bool(drifted) and has_marker(body, marker))
