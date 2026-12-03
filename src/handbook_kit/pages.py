@@ -36,7 +36,7 @@ def _is_page_path(path: str) -> bool:
     """Tell whether ``path`` is a relative POSIX path that stays in its folder."""
     if not path or path.startswith("/") or "\\" in path:
         return False
-    return not any(part in (".", "..") for part in path.split("/"))
+    return not any(part in ("", ".", "..") for part in path.split("/"))
 
 
 def build_pages(renderers: Sequence[Renderer], header: str) -> dict[str, str]:
@@ -78,7 +78,7 @@ def _is_owned(path: str, owned: Sequence[str]) -> bool:
 def _check_owned(owned: Sequence[str]) -> None:
     """Raise ``HandbookError`` for an owned entry that is no path inside the folder."""
     for entry in owned:
-        if not _is_page_path(entry.rstrip("/")):
+        if not _is_page_path(entry.removesuffix("/")):
             raise HandbookError(f'bad owned entry "{entry}"')
 
 

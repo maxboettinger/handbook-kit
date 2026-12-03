@@ -98,6 +98,13 @@ def test_build_pages_rejects_bad_paths(path: str) -> None:
     assert path in str(error.value)
 
 
+@pytest.mark.parametrize("path", ["reference/samples//x.md", "reference/"])
+def test_build_pages_rejects_empty_segment(path: str) -> None:
+    with pytest.raises(HandbookError) as error:
+        build_pages([Renderer("one", lambda: {path: "x"})], "h")
+    assert str(error.value) == f'one: bad page path "{path}"'
+
+
 def test_owned_on_disk(tmp_path: Path) -> None:
     for path in (
         "reference/data/x.md",
