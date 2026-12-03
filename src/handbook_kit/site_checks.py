@@ -148,6 +148,7 @@ def _non_http(url: str) -> bool:
 
 def prefix_problems(html: str, prefix: str, site_host: str) -> list[str]:
     """Return href and src values that do not start with the site prefix."""
+    prefix = prefix.rstrip("/") + "/"
     problems: list[str] = []
     for tag, attrs in _parse(html).tags:
         for attr in ("href", "src"):
@@ -164,6 +165,7 @@ def prefix_problems(html: str, prefix: str, site_host: str) -> list[str]:
 def broken_links(build_dir: Path, prefix: str) -> list[str]:
     """Return links in the built pages whose target file does not exist."""
     _require_build(build_dir)
+    prefix = prefix.rstrip("/") + "/"
     problems: list[str] = []
     for path in sorted(build_dir.rglob("*.html")):
         rel = path.relative_to(build_dir)

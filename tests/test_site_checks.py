@@ -97,6 +97,13 @@ def test_broken_links(tmp_path: Path) -> None:
     assert sc.broken_links(tmp_path, "/kit/") == ["index.html: broken link /kit/missing.html"]
 
 
+def test_prefix_without_trailing_slash(tmp_path: Path) -> None:
+    html = '<a href="/kitchen/">k</a><a href="/kit/">h</a>'
+    _write(tmp_path, "index.html", html)
+    assert sc.prefix_problems(html, "/kit", "h.test") == ["a href=/kitchen/ is outside /kit/"]
+    assert sc.broken_links(tmp_path, "/kit") == ["index.html: link outside /kit/: /kitchen/"]
+
+
 def test_broken_links_strip_query_and_fragment(tmp_path: Path) -> None:
     _write(tmp_path, "index.html", '<a href="/kit/guide/?q=1#top">g</a>')
     _write(tmp_path, "guide/index.html", "<p>ok</p>")
