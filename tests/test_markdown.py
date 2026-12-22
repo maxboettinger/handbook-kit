@@ -39,6 +39,20 @@ def test_table_renders_a_cli_placeholder_as_text() -> None:
     ]
 
 
+def test_table_preserves_a_code_span_with_angle_brackets() -> None:
+    usage = markdown.code("--input <FILE>")
+    assert markdown.table(["Usage"], [[usage]])[-1] == "| `--input <FILE>` |"
+
+
+def test_escape_cell_handles_mixed_text_and_code_spans() -> None:
+    text = "Use ``a`<B>`` or `<C>` with <DIR>|<FILE>."
+    assert markdown.escape_cell(text) == "Use ``a`<B>`` or `<C>` with &lt;DIR&gt;\\|&lt;FILE&gt;."
+
+
+def test_escape_cell_escapes_text_after_unmatched_or_escaped_backticks() -> None:
+    assert markdown.escape_cell(r"\`<DIR>` and ``<FILE>") == r"\`&lt;DIR&gt;` and ``&lt;FILE&gt;"
+
+
 def test_heading() -> None:
     assert markdown.heading(2, "Shop") == "## Shop"
     for level in (0, 7):

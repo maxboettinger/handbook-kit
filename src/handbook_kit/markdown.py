@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from bisect import bisect_right
 from collections.abc import Sequence
 
 
@@ -11,9 +12,44 @@ def _longest_run(text: str) -> int:
     return max((len(m) for m in re.findall(r"`+", text)), default=0)
 
 
+_ANGLE_ENTITIES = str.maketrans({"<": "&lt;", ">": "&gt;"})
+
+
+def _escape_angles_outside_code(text: str) -> str:
+    """Escape literal angles, leaving spans delimited by equal backtick runs alone."""
+    runs = list(re.finditer(r"`+", text))
+    runs_by_width: dict[int, list[int]] = {}
+    for run in runs:
+        runs_by_width.setdefault(len(run[0]), []).append(run.start())
+
+    segments: list[str] = []
+    cursor = 0
+    for run in runs:
+        start = run.start()
+        if start < cursor:
+            continue
+        # A backslash can escape the first backtick of an opener, but is
+        # literal inside a code span.
+        slash = start
+        while slash > cursor and text[slash - 1] == "\\":
+            slash -= 1
+        opener = start + (start - slash) % 2
+        width = run.end() - opener
+        ends = runs_by_width.get(width, [])
+        close = bisect_right(ends, start)
+        if close == len(ends):
+            continue
+        segments.append(text[cursor:opener].translate(_ANGLE_ENTITIES))
+        cursor = ends[close] + width
+        segments.append(text[opener:cursor])
+
+    segments.append(text[cursor:].translate(_ANGLE_ENTITIES))
+    return "".join(segments)
+
+
 def escape_cell(text: object) -> str:
-    """Escape pipes and angle brackets in a table cell and flatten newlines."""
-    escaped = str(text).replace("<", "&lt;").replace(">", "&gt;")
+    """Escape table pipes and plain-text angle brackets, and flatten newlines."""
+    escaped = _escape_angles_outside_code(str(text))
     return escaped.replace("|", "\\|").replace("\n", " ")
 
 
