@@ -16,6 +16,12 @@ def test_escape_cell_keeps_backslash_and_cr() -> None:
     assert markdown.escape_cell("a\\b\rc") == "a\\b\rc"
 
 
+def test_escape_cell_preserves_literal_angle_brackets() -> None:
+    assert markdown.escape_cell("<FILE>|<DIR>\n&lt;OLD&gt;") == (
+        "&lt;FILE&gt;\\|&lt;DIR&gt; &lt;OLD&gt;"
+    )
+
+
 def test_table() -> None:
     assert markdown.table(["A", "B"], [["x|y", "1\n2"]]) == [
         "| A | B |",
@@ -23,6 +29,14 @@ def test_table() -> None:
         "| x\\|y | 1 2 |",
     ]
     assert markdown.table(["A"], []) == ["| A |", "| --- |"]
+
+
+def test_table_renders_a_cli_placeholder_as_text() -> None:
+    assert markdown.table(["Usage"], [["--input <FILE>"]]) == [
+        "| Usage |",
+        "| --- |",
+        "| --input &lt;FILE&gt; |",
+    ]
 
 
 def test_heading() -> None:

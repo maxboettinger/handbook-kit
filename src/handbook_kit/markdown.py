@@ -12,8 +12,9 @@ def _longest_run(text: str) -> int:
 
 
 def escape_cell(text: object) -> str:
-    """Return ``text`` as a table cell: pipes escaped, newlines as spaces."""
-    return str(text).replace("|", "\\|").replace("\n", " ")
+    """Escape pipes and angle brackets in a table cell and flatten newlines."""
+    escaped = str(text).replace("<", "&lt;").replace(">", "&gt;")
+    return escaped.replace("|", "\\|").replace("\n", " ")
 
 
 def table(header: Sequence[str], rows: Sequence[Sequence[object]]) -> list[str]:
